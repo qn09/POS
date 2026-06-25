@@ -1,16 +1,19 @@
 package com.pos.payment.service;
 
 import com.pos.payment.config.AuthenticationFacade;
+import com.pos.payment.entity.dto.CheckoutOrderResponse;
 import com.pos.payment.entity.dto.MerchantBalanceResponse;
 import com.pos.payment.entity.dto.TransactionResponse;
 import com.pos.payment.entity.model.Account;
 import com.pos.payment.entity.model.Merchant;
 import com.pos.payment.entity.model.Transaction;
 import com.pos.payment.entity.model.Users;
+import com.pos.payment.entity.model.CheckoutOrder;
 import com.pos.payment.repository.AccountRepository;
 import com.pos.payment.repository.MerchantRepository;
 import com.pos.payment.repository.TransactionRepository;
 import com.pos.payment.repository.UsersRepository;
+import com.pos.payment.repository.CheckoutOrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,17 +27,20 @@ public class MerchantService {
     private final MerchantRepository merchantRepository;
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
+    private final CheckoutOrderRepository checkoutOrderRepository;
     private final AuthenticationFacade authenticationFacade;
 
     public MerchantService(UsersRepository usersRepository,
                            MerchantRepository merchantRepository,
                            AccountRepository accountRepository,
                            TransactionRepository transactionRepository,
+                           CheckoutOrderRepository checkoutOrderRepository,
                            AuthenticationFacade authenticationFacade) {
         this.usersRepository = usersRepository;
         this.merchantRepository = merchantRepository;
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
+        this.checkoutOrderRepository = checkoutOrderRepository;
         this.authenticationFacade = authenticationFacade;
     }
 
@@ -54,7 +60,8 @@ public class MerchantService {
                 account.getBalance(),
                 account.getBalanceFreezing(),
                 account.getBalancePending(),
-                account.getCurrency()
+                account.getCurrency(),
+                merchant.getStatus()
         );
     }
 
@@ -93,5 +100,25 @@ public class MerchantService {
                 .orElseThrow(() -> new RuntimeException("Merchant not found with ID: " + merchantId));
         merchant.setStatus(2); // 2: ACTIVE
         return merchantRepository.save(merchant);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CheckoutOrderResponse> getMerchantOrders() {
+        Users user = authenticationFacade.getUser();
+        if (user == null) {
+            throw new RuntimeException("No authenticated user found in context");
+        }
+        Merchant merchant = user.getMerchant();
+        List<CheckoutOrder> orders = checkoutOrderRepository.findByMerchantIdOrderByTimeCreatedDesc(merchant.getId());
+        return orders.stream().map(order -> new CheckoutOrderResponse(
+                order.getOrderCode(),
+                order.getAmount(),
+                order.getDescription(),
+                order.getStatus(),
+                order.getTimeLimit(),
+                order.getTimeCreated(),
+                order.getMethodGroup(),
+                order.getPaymentMethod()
+        )).collect(Collectors.toList());
     }
 }

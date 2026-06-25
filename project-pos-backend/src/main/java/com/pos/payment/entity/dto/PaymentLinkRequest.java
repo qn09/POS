@@ -11,4 +11,7 @@ public class PaymentLinkRequest {
     private String returnUrl;
     private String cancelUrl;
     private String checksum;
+    private String methodGroup;
+    private String paymentMethod;
+    private Integer expirationHours;
 }

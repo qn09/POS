@@ -1,5 +1,6 @@
 package com.pos.payment.controller;
 
+import com.pos.payment.entity.dto.CheckoutOrderResponse;
 import com.pos.payment.entity.dto.MerchantBalanceResponse;
 import com.pos.payment.entity.dto.TransactionResponse;
 import com.pos.payment.entity.model.Merchant;
@@ -22,13 +23,13 @@ public class MerchantController {
     }
 
     @GetMapping("/merchants/balance")
-    @PreAuthorize("hasRole('MERCHANT')")
+    @PreAuthorize("hasAnyRole('MERCHANT', 'ADMIN')")
     public ResponseEntity<MerchantBalanceResponse> getBalance() {
         return ResponseEntity.ok(merchantService.getBalance());
     }
 
     @GetMapping("/merchants/transactions")
-    @PreAuthorize("hasRole('MERCHANT')")
+    @PreAuthorize("hasAnyRole('MERCHANT', 'ADMIN')")
     public ResponseEntity<List<TransactionResponse>> getRecentTransactions() {
         return ResponseEntity.ok(merchantService.getRecentTransactions());
     }
@@ -37,5 +38,11 @@ public class MerchantController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Merchant> activateMerchant(@PathVariable Long merchantId) {
         return ResponseEntity.ok(merchantService.activateMerchant(merchantId));
+    }
+
+    @GetMapping("/merchants/orders")
+    @PreAuthorize("hasAnyRole('MERCHANT', 'ADMIN')")
+    public ResponseEntity<List<CheckoutOrderResponse>> getMerchantOrders() {
+        return ResponseEntity.ok(merchantService.getMerchantOrders());
     }
 }

@@ -74,16 +74,37 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest registerRequest) {
-        if (usersRepository.findByUsername(registerRequest.getUsername()).isPresent()) {
-            throw new RuntimeException("Username is already taken!");
+        // Validate blank fields
+        if (registerRequest.getUsername() == null || registerRequest.getUsername().trim().isEmpty()) {
+            throw new RuntimeException("Tên đăng nhập không được để trống!");
+        }
+        if (registerRequest.getPassword() == null || registerRequest.getPassword().trim().isEmpty()) {
+            throw new RuntimeException("Mật khẩu không được để trống!");
+        }
+        if (registerRequest.getFullName() == null || registerRequest.getFullName().trim().isEmpty()) {
+            throw new RuntimeException("Họ tên không được để trống!");
+        }
+        if (registerRequest.getEmail() == null || registerRequest.getEmail().trim().isEmpty()) {
+            throw new RuntimeException("Email không được để trống!");
+        }
+        if (registerRequest.getMerchantName() == null || registerRequest.getMerchantName().trim().isEmpty()) {
+            throw new RuntimeException("Tên cửa hàng không được để trống!");
+        }
+        if (registerRequest.getBusinessRegistrationNumber() == null || registerRequest.getBusinessRegistrationNumber().trim().isEmpty()) {
+            throw new RuntimeException("Mã số đăng ký kinh doanh không được để trống!");
         }
 
-        if (merchantRepository.findByEmail(registerRequest.getEmail()).isPresent()) {
-            throw new RuntimeException("Email is already registered!");
+        // Validate duplicates
+        if (usersRepository.findByUsername(registerRequest.getUsername().trim()).isPresent()) {
+            throw new RuntimeException("Tên đăng nhập đã tồn tại!");
         }
 
-        if (merchantRepository.findByBusinessRegistrationNumber(registerRequest.getBusinessRegistrationNumber()).isPresent()) {
-            throw new RuntimeException("Business Registration Number is already registered!");
+        if (merchantRepository.findByEmail(registerRequest.getEmail().trim()).isPresent()) {
+            throw new RuntimeException("Email đã được đăng ký!");
+        }
+
+        if (merchantRepository.findByBusinessRegistrationNumber(registerRequest.getBusinessRegistrationNumber().trim()).isPresent()) {
+            throw new RuntimeException("Mã số đăng ký kinh doanh đã được đăng ký!");
         }
 
         // 1. Create Merchant
@@ -93,7 +114,7 @@ public class AuthService {
         merchant.setEmail(registerRequest.getEmail());
         // Generate a secure secret key for checksum signatures
         merchant.setSecretKey(UUID.randomUUID().toString().replace("-", ""));
-        merchant.setStatus(1); // 1 = NEW (needs Admin approval)
+        merchant.setStatus(2); // 2 = ACTIVE
         merchant = merchantRepository.save(merchant);
 
         // 2. Create Account (Wallet) for the Merchant

@@ -15,4 +15,5 @@ public class MerchantBalanceResponse {
     private BigDecimal balanceFreezing;
     private BigDecimal balancePending;
     private String currency;
+    private Integer status;
 }

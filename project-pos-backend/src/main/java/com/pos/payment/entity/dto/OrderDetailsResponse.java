@@ -16,4 +16,6 @@ public class OrderDetailsResponse {
     private String merchantName;
     private Integer status;
     private LocalDateTime timeLimit;
+    private String methodGroup;
+    private String paymentMethod;
 }

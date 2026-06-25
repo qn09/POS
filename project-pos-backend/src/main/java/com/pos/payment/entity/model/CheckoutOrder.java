@@ -32,6 +32,12 @@ public class CheckoutOrder {
     @Column(name = "time_limit", nullable = false)
     private LocalDateTime timeLimit;
 
+    @Column(name = "method_group")
+    private String methodGroup;
+
+    @Column(name = "payment_method")
+    private String paymentMethod;
+
     @Column(name = "time_created", updatable = false)
     private LocalDateTime timeCreated = LocalDateTime.now();
 

@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS checkout_order (
     description TEXT,
     status INT NOT NULL DEFAULT 1 COMMENT '1: NEW (Unpaid), 2: PROCESSING, 4: SUCCESS (Paid), 5: CANCELLED',
     time_limit TIMESTAMP NOT NULL,
+    method_group VARCHAR(50) DEFAULT NULL,
+    payment_method VARCHAR(50) DEFAULT NULL,
     time_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     time_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (merchant_id) REFERENCES merchant(id) ON DELETE CASCADE
@@ -79,4 +81,20 @@ CREATE TABLE IF NOT EXISTS payment_link (
     time_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     time_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (order_code) REFERENCES checkout_order(order_code) ON DELETE CASCADE
+);
+
+-- 7. Bảng Nhóm phương thức thanh toán
+CREATE TABLE IF NOT EXISTS payment_method_group (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    code VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- 8. Bảng Chi tiết phương thức thanh toán
+CREATE TABLE IF NOT EXISTS payment_method (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    group_id BIGINT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    code VARCHAR(50) NOT NULL UNIQUE,
+    FOREIGN KEY (group_id) REFERENCES payment_method_group(id) ON DELETE CASCADE
 );
